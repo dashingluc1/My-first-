@@ -23,13 +23,28 @@ QuantaPulse is a lightweight, public QMS Testnet 2 intelligence dashboard. It co
 - Read-only native balance lookup.
 - README and technical documentation.
 
-## Demonstrated live result
-A browser screenshot on 24 December 2026 showed the public site connected successfully to the QMS RPC endpoint, verified chain ID 19480, retrieved latest block 204,946 and its timestamp, and reported 432 ms request latency.
+## Demonstrated live results
+A deployed Android Chrome session on 24 December 2026 demonstrated:
+- RPC connection successfully established and chain ID 19480 verified.
+- Latest block 204,946 and timestamp retrieved.
+- Browser RPC round-trip display of 432 ms in the captured session.
+- Individual block lookup succeeded for block 204,946. The RPC returned hash `0xc732173827bb249f3afea6e7440ddd9bb1f267a9c26e9212b58d7aea480076fe`, zero transactions, and difficulty zero.
+- Balance lookup succeeded for the zero address and returned `2.139000000000000001 QMS`.
 
-## Remaining validation before final submission
-- Capture a successful individual block lookup.
-- Capture a successful balance lookup.
-- Confirm the README and technical documentation are visible in the public repository.
+The zero-address balance is reported as observed RPC output and is not represented as a typical user-wallet balance.
+
+## Technical documentation
+See `README.md` and `docs/TECHNICAL.md` in the public repository.
 
 ## Suggested application response
-I built QuantaPulse, a live QMS Testnet 2 dashboard that turns direct JSON-RPC access into a simple, inspectable browser experience. The deployed app verifies the chain ID, tracks the latest block and timestamp, measures RPC response time, and lets users inspect individual blocks and read native balances without connecting a wallet or exposing secrets. The project is publicly hosted and its source and technical documentation are available in the linked repository.
+I built QuantaPulse, a live QMS Testnet 2 dashboard that turns direct JSON-RPC access into a simple, inspectable browser experience. The deployed app verifies the chain ID, tracks the latest block and timestamp, measures RPC response time, and lets users inspect individual blocks and read native balances without connecting a wallet or exposing secrets. I tested the live browser RPC connection, individual block lookup, and balance lookup on the public deployment. The project is publicly hosted and its source and technical documentation are available in the linked repository.
+
+## Submission checklist
+- [x] Public demo deployed
+- [x] Public source repository
+- [x] RPC connectivity and chain ID verification
+- [x] Latest block and timestamp
+- [x] Individual block lookup
+- [x] Native balance lookup
+- [x] README and technical documentation
+- [ ] Submit this project through the Cohort II application form
