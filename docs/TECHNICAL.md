@@ -83,15 +83,21 @@ The client measures elapsed time around each browser `fetch()` request using `pe
 - Publish directory: repository root (`.`)
 - Build command: `echo 'QuantaPulse static site ready'`
 
-## 8. Manual acceptance tests
+## 8. Manual acceptance tests and observed results
 
-Run these tests from the deployed browser interface:
+Tests were manually exercised in the deployed Android Chrome browser on 24 December 2026.
 
-1. Confirm the status reads `RPC connected · chain verified`.
-2. Confirm chain ID displays `19,480`.
-3. Enter `204946` in Inspect a block. A successful response should show the block number, timestamp, hash, transaction count, and difficulty if supplied by the RPC.
-4. Enter the all-zero address `0x0000000000000000000000000000000000000000` in Check a QMS wallet balance. A successful response should show a numeric QMS balance (zero is a valid result).
-5. For a meaningful account check, repeat with an address you control. Do not provide a private key or seed phrase.
+| Test | Observed result |
+| --- | --- |
+| Browser direct RPC connectivity | PASS |
+| `eth_chainId` | PASS — 19480 |
+| `eth_blockNumber` | PASS — 204,946 |
+| Latest `eth_getBlockByNumber` | PASS — timestamp 24 Dec 2026, 00:33:57 |
+| Browser round-trip latency | 432 ms in captured session |
+| Individual `eth_getBlockByNumber` | PASS — block 204,946; hash `0xc732173827bb249f3afea6e7440ddd9bb1f267a9c26e9212b58d7aea480076fe`; 0 transactions; difficulty 0 |
+| `eth_getBalance` | PASS — zero address returned 2.139000000000000001 QMS |
+
+The balance result is recorded exactly as displayed by the app. A non-zero result for the zero address is an observation from the RPC response; it is not assumed to represent an ordinary funded user account. For an account-specific balance check, repeat with an address the tester controls.
 
 ## 9. Known scope boundaries
 
