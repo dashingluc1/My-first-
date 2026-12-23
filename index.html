@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#07131a"><meta name="description" content="Live QMS Testnet 2 network intelligence dashboard powered by direct browser JSON-RPC.">
+<title>QuantaPulse — QMS Testnet Intelligence</title>
+<style>
+:root{color-scheme:dark;--bg:#07131a;--panel:#10212b;--line:#1e3b47;--muted:#8ba5af;--text:#eaf5f7;--teal:#45d6c4;--lime:#b7f36b;--red:#ff7e7e}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 20% 0%,#12313b 0,transparent 42%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:1080px;margin:auto;padding:28px 18px 54px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:28px}
+.brand{display:flex;align-items:center;gap:12px}.mark{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,var(--teal),#77a8ff);display:grid;place-items:center;color:#062027;font-weight:900;font-size:22px}.eyebrow{font-size:11px;letter-spacing:.16em;color:var(--teal);font-weight:800}.sub{color:var(--muted);font-size:13px}
+.status{border:1px solid var(--line);border-radius:999px;padding:8px 12px;color:var(--muted);font-size:12px;display:flex;align-items:center;gap:8px}.dot{width:8px;height:8px;border-radius:50%;background:#738b94}.dot.ok{background:var(--lime);box-shadow:0 0 12px #b7f36b88}.dot.bad{background:var(--red)}
+h1{font-size:clamp(28px,5vw,44px);line-height:1.08;margin:10px 0}.intro{max-width:650px;color:var(--muted);margin:0 0 26px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.panel,.metric{background:linear-gradient(160deg,#142a35,#0d1d26);border:1px solid var(--line);border-radius:17px;padding:18px;min-width:0}.metric .label{color:var(--muted);font-size:12px}.metric .value{font-size:clamp(21px,3vw,29px);font-weight:750;margin-top:9px;overflow-wrap:anywhere}.metric .hint{font-size:11px;color:var(--muted);margin-top:3px}
+.section{margin-top:14px}.section h2{font-size:16px;margin:0 0 12px}.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.actions{display:flex;gap:9px;flex-wrap:wrap}
+button{border:0;border-radius:10px;background:var(--teal);color:#052027;font-weight:750;padding:10px 14px;cursor:pointer}button.secondary{background:#1b3540;color:var(--text);border:1px solid var(--line)}button:disabled{opacity:.55;cursor:wait}
+input{width:100%;background:#08171f;border:1px solid #294651;color:var(--text);padding:12px;border-radius:10px;outline:none}input:focus{border-color:var(--teal)}label{display:block;color:var(--muted);font-size:12px;margin-bottom:7px}
+.form{display:grid;grid-template-columns:1fr auto;gap:9px;align-items:end}.result{font-size:13px;color:var(--muted);margin-top:12px;overflow-wrap:anywhere}.oktxt{color:var(--lime)}.errtxt{color:var(--red)}
+.code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;overflow-wrap:anywhere;color:#b6d5dd}
+footer{margin-top:25px;color:var(--muted);font-size:12px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+@media(max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.metric{padding:15px}}@media(max-width:420px){main{padding:20px 13px 40px}.grid{gap:8px}.metric{padding:12px}.form{grid-template-columns:1fr}}
+</style></head>
+<body><main>
+<header class="top"><div class="brand"><div class="mark">Q</div><div><div class="eyebrow">QMS TESTNET 2</div><div style="font-weight:750">QuantaPulse</div></div></div><div class="status"><span id="dot" class="dot"></span><span id="connection">Connecting to public RPC…</span></div></header>
+<h1>Network intelligence,<br>straight from the chain.</h1><p class="intro">A live, read-only dashboard querying QMS Testnet 2 directly from this browser. No wallet connection, API key or backend proxy required.</p>
+<section class="grid">
+<div class="metric"><div class="label">Latest block</div><div class="value" id="block">—</div><div class="hint">eth_blockNumber</div></div>
+<div class="metric"><div class="label">Chain ID</div><div class="value" id="chain">—</div><div class="hint">Expected: 19480</div></div>
+<div class="metric"><div class="label">Latest block time</div><div class="value" id="time">—</div><div class="hint" id="timeHint">Waiting for RPC</div></div>
+<div class="metric"><div class="label">RPC round trip</div><div class="value" id="latency">—</div><div class="hint">Browser request duration</div></div>
+</section>
+<section class="panel section"><div class="row"><div><h2>Live RPC connection test</h2><div class="sub">Runs eth_chainId, eth_blockNumber and eth_getBlockByNumber in your browser.</div></div><button id="refresh">Refresh now</button></div><div class="result" id="rpcResult" aria-live="polite">Initialising direct browser RPC checks…</div><div class="result code" id="endpoint">https://rpc.testnet.qms.finance</div></section>
+<section class="panel section"><h2>Inspect a block</h2><form id="blockForm" class="form"><div><label for="blockInput">Block number (decimal or 0x hex)</label><input id="blockInput" placeholder="e.g. 132372 or latest" autocomplete="off"></div><button type="submit">Look up block</button></form><div class="result" id="blockResult" aria-live="polite">Enter a block number to inspect its timestamp and hash.</div></section>
+<section class="panel section"><h2>Check a QMS wallet balance</h2><form id="balanceForm" class="form"><div><label for="addressInput">EVM wallet address</label><input id="addressInput" placeholder="0x…" autocomplete="off" spellcheck="false"></div><button type="submit">Check balance</button></form><div class="result" id="balanceResult" aria-live="polite">Read-only eth_getBalance query. No signing or transaction submission.</div></section>
+<footer><span>QMS Testnet · Chain ID 19480 · QMS</span><span><a style="color:var(--teal)" href="https://testnet.qmsscan.io" target="_blank" rel="noopener">QMSScan</a> · <a style="color:var(--teal)" href="https://docs.qms.finance/for-developers/network-and-rpc/" target="_blank" rel="noopener">RPC documentation</a></span></footer>
+</main>
+<script>
+const RPC='https://rpc.testnet.qms.finance';
+const $=id=>document.getElementById(id);
+let reqId=0;
+async function rpc(method,params=[]){const started=performance.now();const res=await fetch(RPC,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:++reqId,method,params})});if(!res.ok)throw new Error('HTTP '+res.status+' '+res.statusText);const data=await res.json();if(data.error)throw new Error(data.error.message||JSON.stringify(data.error));return {result:data.result,ms:Math.round(performance.now()-started)}}
+const hexNum=h=>Number(BigInt(h)).toLocaleString();
+const dateFromHex=h=>new Date(Number(BigInt(h))*1000);
+function setStatus(ok,msg){$('dot').className='dot '+(ok?'ok':'bad');$('connection').textContent=msg}
+function niceDate(d){return d.toLocaleString(undefined,{year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false})}
+async function refresh(){
+ $('refresh').disabled=true;$('rpcResult').textContent='Checking live RPC from this browser…';
+ try{
+  const c=await rpc('eth_chainId');const chain=Number(BigInt(c.result));
+  $('chain').textContent=chain.toLocaleString();
+  if(chain!==19480)throw new Error('Wrong chain returned: '+chain+' (expected 19480)');
+  const b=await rpc('eth_blockNumber');const latest=await rpc('eth_getBlockByNumber',['latest',false]);
+  if(!latest.result)throw new Error('RPC returned no latest block');
+  $('block').textContent=hexNum(b.result);
+  const dt=dateFromHex(latest.result.timestamp);
+  $('time').textContent=niceDate(dt);$('timeHint').textContent='Block '+hexNum(latest.result.number);
+  $('latency').textContent=Math.max(c.ms,b.ms,latest.ms)+' ms';
+  setStatus(true,'RPC connected · chain verified');
+  $('rpcResult').innerHTML='<span class="oktxt">PASS</span> — Browser fetch succeeded. Chain ID 19480 confirmed; latest block '+hexNum(b.result)+' returned with timestamp and hash.';
+ }catch(e){setStatus(false,'RPC check failed');$('rpcResult').innerHTML='<span class="errtxt">FAIL</span> — '+escapeHtml(e.message)+'<br><span class="sub">This may indicate RPC downtime, browser CORS restrictions or a network connection issue.</span>';$('chain').textContent='Error'}
+ finally{$('refresh').disabled=false}
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+$('refresh').addEventListener('click',refresh);
+$('blockForm').addEventListener('submit',async e=>{e.preventDefault();const v=$('blockInput').value.trim();if(!v)return;const tag=/^(latest|earliest|pending|safe|finalized)$/i.test(v)?v:/^0x[0-9a-f]+$/i.test(v)?v:/^\d+$/.test(v)?'0x'+BigInt(v).toString(16):null;if(!tag){$('blockResult').innerHTML='<span class="errtxt">Enter a decimal block number, 0x hex value or latest.</span>';return} $('blockResult').textContent='Querying block…';try{const x=await rpc('eth_getBlockByNumber',[tag,false]);if(!x.result){$('blockResult').textContent='No block returned for '+v;return}const b=x.result;$('blockResult').innerHTML='<span class="oktxt">Block found</span><br>Number: '+hexNum(b.number)+'<br>Timestamp: '+niceDate(dateFromHex(b.timestamp))+'<br>Hash: <span class="code">'+escapeHtml(b.hash)+'</span><br>Transactions: '+(b.transactions?.length??'—')+' · Difficulty: '+(b.difficulty?BigInt(b.difficulty).toString():'—')}catch(err){$('blockResult').innerHTML='<span class="errtxt">'+escapeHtml(err.message)+'</span>'}});
+$('balanceForm').addEventListener('submit',async e=>{e.preventDefault();const a=$('addressInput').value.trim();if(!/^0x[0-9a-fA-F]{40}$/.test(a)){$('balanceResult').innerHTML='<span class="errtxt">Enter a valid 42-character EVM address.</span>';return}$('balanceResult').textContent='Reading balance…';try{const x=await rpc('eth_getBalance',[a,'latest']);const wei=BigInt(x.result);const whole=wei/10n**18n;const frac=(wei%10n**18n).toString().padStart(18,'0').replace(/0+$/,'');$('balanceResult').innerHTML='<span class="oktxt">Balance read successfully</span><br><strong style="color:var(--text);font-size:20px">'+whole+(frac?'.'+frac:'')+' QMS</strong><br><span class="code">'+escapeHtml(a)+'</span>'}catch(err){$('balanceResult').innerHTML='<span class="errtxt">'+escapeHtml(err.message)+'</span>'}});
+refresh();setInterval(refresh,30000);
+</script></body></html>
