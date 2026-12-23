@@ -44,9 +44,21 @@ This is a static site with no build step.
 
 QuantaPulse does not submit transactions or request wallet permissions.
 
-## Project status
+## Live acceptance test results
 
-The public Render deployment is live. A browser session has demonstrated a successful RPC connection, matching chain ID 19480, latest block retrieval, block timestamp retrieval, and a reported 432 ms round trip. Individual block lookup and balance lookup should be separately exercised using the controls before marking those two feature tests complete.
+The deployed browser application was manually tested on 24 December 2026:
+
+| Test | Result |
+| --- | --- |
+| Browser RPC connection | PASS |
+| Chain ID verification | PASS — 19480 |
+| Latest block retrieval | PASS — block 204,946 |
+| Latest block timestamp | PASS — 24 Dec 2026, 00:33:57 |
+| Browser RPC round trip | 432 ms reported in the captured session |
+| Individual block lookup | PASS — block 204,946; hash returned; 0 transactions; difficulty 0 |
+| Native balance lookup | PASS — zero address returned 2.139000000000000001 QMS |
+
+The zero address balance is recorded as observed RPC output, not interpreted as a typical wallet balance. A separate address-controlled-by-user test is recommended for a meaningful account check.
 
 ## Security and limitations
 
@@ -54,6 +66,7 @@ The public Render deployment is live. A browser session has demonstrated a succe
 - Wallet balance lookup is a public read operation; it does not connect or sign with the wallet.
 - RPC availability, CORS policy, returned data, and latency depend on the upstream QMS endpoint and the visitor's network.
 - The displayed request time is measured in the browser and is not a validator or consensus performance metric.
+- This dashboard displays data returned by the configured RPC; it does not independently verify consensus or transaction inclusion proofs.
 
 ## License
 
